@@ -10,6 +10,27 @@ export default function Login({ onAuth }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const DEMO_LOGINS = {
+    student: "student@college.edu",
+    alumni: "alumni@college.edu",
+    faculty: "faculty@college.edu",
+    admin: "admin@college.edu",
+  };
+
+  const quickLogin = async (role) => {
+    setErr(""); setBusy(true);
+    try {
+      onAuth(await api("/auth/login", {
+        method: "POST",
+        body: { email: DEMO_LOGINS[role], password: "Password@123" },
+      }));
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const set = (k) => (e) => { setErr(""); setF({ ...f, [k]: e.target.value }); };
 
   const submit = async (e) => {
@@ -72,6 +93,16 @@ export default function Login({ onAuth }) {
       {err && <p role="alert" className="err">{err}</p>}
       <button type="submit" className="primary" disabled={busy}>{busy ? "Please wait..." : reg ? "Create account" : "Sign in"}</button>
       <button type="button" onClick={() => { setReg(!reg); setErr(""); }}>{reg ? "I have an account" : "Create an account"}</button>
+      {!reg && (
+        <div className="demo-roles">
+          <small>Demo quick login:</small>
+          {["student", "alumni", "faculty", "admin"].map((role) => (
+            <button key={role} type="button" disabled={busy} onClick={() => quickLogin(role)}>
+              {role[0].toUpperCase() + role.slice(1)}
+            </button>
+          ))}
+        </div>
+      )}
     </form>
   );
 }
