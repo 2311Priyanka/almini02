@@ -10,7 +10,7 @@ export async function api(path, { method = "GET", body } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error("Cannot reach API server. Please ensure the backend is running.");
+    throw new Error("Cannot connect right now. Please check your internet and try again.");
   }
   const text = await res.text();
   let data = {};

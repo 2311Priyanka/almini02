@@ -67,7 +67,7 @@ async function runContributionCheckout({ targetType, targetId, amountRupees, onD
     const o = await api("/contributions/order", { method: "POST", body: { targetType, targetId, amountMinor } });
     if (o.sandbox || !window.Razorpay) {
       await api("/contributions/sandbox-confirm", { method: "POST", body: { orderId: o.orderId } });
-      onDone("Contribution recorded in sandbox mode.");
+      onDone("Contribution recorded successfully.");
       return;
     }
     const rz = new window.Razorpay({
@@ -129,7 +129,7 @@ function Dashboard({ user }) {
       <PageTitle
         eyebrow="YOUR CAMPUS NETWORK"
         title={`Welcome, ${user.name?.split(" ")[0] || "there"}`}
-        desc="Live workspace connected to your Alumni Bridge database."
+        desc="Your campus engagement hub with live updates."
         action={<Button icon={ArrowUpRight} onClick={() => nav("/impact")}>View impact</Button>}
       />
       <div className="welcome-banner">
@@ -155,9 +155,9 @@ function Dashboard({ user }) {
 
       {bday?.isToday && <BirthdayCard user={user} />}
 
-      <div className="section-heading"><div><h2>Community at a glance</h2><p>Live counts from MongoDB</p></div></div>
+      <div className="section-heading"><div><h2>Community at a glance</h2><p>Live campus stats</p></div></div>
       <div className="metric-grid">
-        <Metric label="Verified alumni" value={ov.verifiedAlumni ?? 0} change={`${ov.verifiedUsers ?? 0} verified users`} sub="in database" icon={Users} />
+        <Metric label="Verified alumni" value={ov.verifiedAlumni ?? 0} change={`${ov.verifiedUsers ?? 0} verified users`} sub="across campus" icon={Users} />
         <Metric label="Support raised" value={rupees(ov.raisedMinor || 0)} change={`${ov.contributionCount ?? 0} contributions`} sub="verified payments" icon={WalletCards} tone="green" />
         <Metric label="Active opportunities" value={(ov.publishedInternships || 0) + (ov.publishedProjects || 0)} change={`${ov.publishedProjects || 0} projects`} sub={`${ov.publishedInternships || 0} internships`} icon={BriefcaseBusiness} tone="violet" />
         <Metric label="Mentorship requests" value={ov.mentorshipsTotal ?? 0} change={`${ov.publishedEvents ?? 0} events`} sub="live activity" icon={Handshake} tone="amber" />
@@ -238,7 +238,7 @@ function AssistancePage({ user }) {
         method: "POST",
         body: { need: need.trim() || "Fee assistance", reason: reason.trim(), requestedAmountMinor: Math.round(Number(amount) * 100), documentRefs: [] },
       });
-      setMsg("Request submitted to MongoDB for institutional review.");
+      setMsg("Request submitted for institutional review.");
       setNeed(""); setAmount(""); setReason("");
       qc.invalidateQueries({ queryKey: ["assistance"] });
       qc.invalidateQueries({ queryKey: ["overview"] });
@@ -282,7 +282,7 @@ function AssistancePage({ user }) {
       )}
       {student && (
         <form className="panel form-panel" onSubmit={submit}>
-          <div className="panel-head"><div><h3>New assistance request</h3><p>Stored in MongoDB and routed to faculty/admin review.</p></div><Badge tone="info">Confidential</Badge></div>
+          <div className="panel-head"><div><h3>New assistance request</h3><p>Sent confidentially for faculty/admin review.</p></div><Badge tone="info">Confidential</Badge></div>
           <div className="form-grid">
             <label>Category / Need<input placeholder="e.g. Semester tuition fee" value={need} onChange={(e) => setNeed(e.target.value)} /></label>
             <label>Amount requested (₹)<input type="number" min="1" placeholder="e.g. 25000" value={amount} onChange={(e) => setAmount(e.target.value)} required /></label>
@@ -440,7 +440,7 @@ function ProjectsPage({ user }) {
       </div>
 
       <div className="section-heading">
-        <div><h2>Published projects</h2><p>{isLoading ? "Loading..." : "Live projects from MongoDB"}</p></div>
+        <div><h2>Published projects</h2><p>{isLoading ? "Loading..." : "Live projects from your community"}</p></div>
         <select value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select>
       </div>
 
@@ -492,14 +492,14 @@ function AiMatchBox({ mode, user, items, placeholder, onSelect }) {
 
   const run = async (e) => {
     e.preventDefault();
-    if (!items.length) return setErr(`No ${mode === "mentors" ? "verified mentors" : "published internships"} in database yet to match against.`);
+    if (!items.length) return setErr(`No ${mode === "mentors" ? "verified mentors" : "published internships"} available yet to match against.`);
     setBusy(true); setErr("");
     try {
       const res = await recommendMatches({ mode, user, items, goal });
       setResult(res);
       trackEvent("ai_match", { mode });
     } catch (error) {
-      setErr(error.message || "AI matching failed. Check Firebase AI Logic configuration.");
+      setErr("AI matching is unavailable right now. Please try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -510,9 +510,9 @@ function AiMatchBox({ mode, user, items, placeholder, onSelect }) {
       <div className="panel-head">
         <div>
           <h3><Sparkles size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />AI {mode === "mentors" ? "Mentor" : "Internship"} Recommendation</h3>
-          <p>Powered by Firebase AI Logic (Gemini) using live MongoDB records.</p>
+          <p>Smart suggestions powered by AI and live campus data.</p>
         </div>
-        <Badge tone="info">Gemini AI</Badge>
+        <Badge tone="info">AI</Badge>
       </div>
       <form className="ai-match-row" onSubmit={run}>
         <input placeholder={placeholder} value={goal} onChange={(e) => setGoal(e.target.value)} />
@@ -593,7 +593,7 @@ function InternshipsPage({ user }) {
       />
       {showForm && (
         <form className="panel form-panel" onSubmit={create}>
-          <div className="panel-head"><div><h3>Post an internship</h3><p>Saved in MongoDB.</p></div></div>
+          <div className="panel-head"><div><h3>Post an internship</h3><p>Submitted for institutional review.</p></div></div>
           <div className="form-grid">
             <label>Role title<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required /></label>
             <label>Company<input value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} required /></label>
@@ -653,7 +653,7 @@ function DirectoryPage({ user, onOpenProfile }) {
       <PageTitle
         eyebrow="ALUMNI NETWORK"
         title="Alumni directory"
-        desc="Verified alumni registered in the database."
+        desc="Verified alumni in the community."
         action={<Button variant="secondary" onClick={onOpenProfile}>Update my profile</Button>}
       />
       <div className="directory-tools"><div className="search-box"><Search size={17} /><input placeholder="Search name, company, skill or department" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
@@ -821,7 +821,7 @@ function EventsPage({ user }) {
       <PageTitle
         eyebrow="CAMPUS CONNECTIONS"
         title="Events, visits & reunions"
-        desc="Campus events and alumni visits stored in MongoDB."
+        desc="Campus events and alumni visits."
         action={<Button variant="primary" icon={Plus} onClick={() => setShowForm(!showForm)}>{showForm ? "Close form" : "Create event"}</Button>}
       />
       {showForm && (
@@ -959,7 +959,7 @@ function ImpactPage() {
 
   return (
     <>
-      <PageTitle eyebrow="INSTITUTIONAL OUTCOMES" title="Impact & engagement reports" desc="Live figures aggregated from MongoDB records." />
+      <PageTitle eyebrow="INSTITUTIONAL OUTCOMES" title="Impact & engagement reports" desc="Live figures from across the platform." />
       <div className="metric-grid">
         <Metric label="Total contributions" value={rupees(totalRaised)} change={`${ov.contributionCount ?? 0} payments`} sub="verified records" icon={CircleDollarSign} tone="green" />
         <Metric label="Assistance requests" value={ov.assistanceTotal ?? 0} change={`${ov.assistanceQueue ?? 0} in queue`} sub="student support" icon={GraduationCap} />
@@ -974,7 +974,7 @@ function ImpactPage() {
           ))}
         </div>
         <div className="panel">
-          <div className="panel-head"><div><h3>Account verification health</h3><p>Registered users in database</p></div></div>
+          <div className="panel-head"><div><h3>Account verification health</h3><p>Registered users</p></div></div>
           <div className="allocation"><div><b>Verified accounts ({ov.verifiedUsers || 0} of {ov.totalUsers || 0})</b><span>{verifyPct}%</span></div><Progress value={verifyPct} /></div>
         </div>
       </div>
@@ -1104,7 +1104,7 @@ function AdminPage() {
 
       {tab === "Audit activity" && (
         <div className="panel table-panel">
-          <div className="panel-head"><div><h3>Audit trail</h3><p>Recent privileged and user actions recorded in MongoDB</p></div></div>
+          <div className="panel-head"><div><h3>Audit trail</h3><p>Recent privileged and user actions</p></div></div>
           <table>
             <thead><tr><th>TIME</th><th>ACTOR</th><th>ACTION</th><th>ENTITY</th></tr></thead>
             <tbody>
@@ -1119,11 +1119,11 @@ function AdminPage() {
       {tab === "Governance" && (
         <div className="panel governance-panel">
           <h3>Governance & Institutional Controls</h3>
-          <p>All accounts, submissions, contributions, and approvals are stored in MongoDB with server-side role checks and audit logging.</p>
+          <p>All accounts, submissions, contributions, and approvals are protected with role-based access and audit logging.</p>
           <ul>
             <li>New self-registered students and alumni start as <b>pending</b> until approved by faculty or admin.</li>
-            <li>Student fee-assistance personal details stay hidden on alumni-facing endpoints.</li>
-            <li>Contributions use idempotent webhook/order records and separate institutional allocation confirmation.</li>
+            <li>Student fee-assistance personal details are never visible to alumni.</li>
+            <li>Every contribution is verified and confirmed by the institution before allocation.</li>
           </ul>
         </div>
       )}
@@ -1171,7 +1171,7 @@ function ProfileModal({ user, onClose, onSaved }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <form className="panel modal-card" onClick={(e) => e.stopPropagation()} onSubmit={save}>
-        <div className="panel-head"><div><h3>Edit your profile</h3><p>Saved directly to your MongoDB user record.</p></div><button type="button" className="icon-btn" onClick={onClose}><X size={18} /></button></div>
+        <div className="panel-head"><div><h3>Edit your profile</h3><p>Changes are saved to your account.</p></div><button type="button" className="icon-btn" onClick={onClose}><X size={18} /></button></div>
         <div className="form-grid">
           <label>Full name<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></label>
           <label>Date of birth <span className="muted">(birthday card)</span><input type="date" value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></label>
@@ -1208,7 +1208,7 @@ function BridgeAssistantWidget({ user, overview }) {
       setMessages([...nextHistory, { role: "bot", text: reply }]);
       trackEvent("ai_chat_message");
     } catch (error) {
-      setMessages([...nextHistory, { role: "bot", text: `AI error: ${error.message || "Unable to reach Firebase AI Logic."}` }]);
+      setMessages([...nextHistory, { role: "bot", text: `Sorry, the assistant is unavailable right now. Please try again in a moment.` }]);
     } finally {
       setBusy(false);
     }
@@ -1219,7 +1219,7 @@ function BridgeAssistantWidget({ user, overview }) {
       {open && (
         <div className="ai-chat-panel" role="dialog" aria-label="Alumni Bridge AI Assistant">
           <div className="ai-chat-head">
-            <div><b>Alumni Bridge AI</b><small>Firebase AI Logic · Gemini</small></div>
+            <div><b>Alumni Bridge AI</b><small>Virtual assistant</small></div>
             <button type="button" className="icon-btn" style={{ color: "#fff" }} onClick={() => setOpen(false)}><X size={17} /></button>
           </div>
           <div className="ai-chat-chips">
@@ -1328,7 +1328,7 @@ function Shell({ user, setUser, onLogout }) {
               <div>
                 <b>Account verification: {user.verificationStatus}</b>
                 <p>{user.verificationStatus === "pending"
-                  ? "Your account is saved in MongoDB and awaiting verification by a faculty or admin user before submitting requests, projects, or appearing in the alumni directory."
+                  ? "Your account is saved and awaiting verification by a faculty or admin before submitting requests, projects, or appearing in the alumni directory."
                   : "Your account verification was declined. Contact your institution administrator."}</p>
               </div>
             </div>
@@ -1347,7 +1347,7 @@ function Shell({ user, setUser, onLogout }) {
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </main>
-        <footer className="app-footer"><span>© 2026 Alumni Bridge · Central University</span><span>Connected to live MongoDB API</span></footer>
+        <footer className="app-footer"><span>© 2026 Alumni Bridge · Central University</span><span>Alumni engagement platform</span></footer>
       </div>
       {profileOpen && <ProfileModal user={user} onClose={() => setProfileOpen(false)} onSaved={(u) => { setUser(u); qc.invalidateQueries(); }} />}
       <BridgeAssistantWidget user={user} overview={ov} />

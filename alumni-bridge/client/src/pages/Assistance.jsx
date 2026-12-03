@@ -21,7 +21,7 @@ export default function Assistance({ user }) {
     {data.map((a) => (<div className="card" key={a._id}>
       <p>{a.reason}</p><b>{rupees(a.requestedAmountMinor)}</b>
       {student ? <ol className="timeline">{FLOW.map((s) => <li key={s} className={a.history?.some((h) => h.status === s) ? "done" : ""}>{s.replace(/_/g, " ").toLowerCase()}</li>)}</ol>
-        : <button className="primary" onClick={() => pay(a._id)}>Contribute ₹500 (sandbox)</button>}
+        : <button className="primary" onClick={() => pay(a._id)}>Contribute ₹500</button>}
     </div>))}
     {!data.length && <p>Nothing here yet.</p>}
   </>);

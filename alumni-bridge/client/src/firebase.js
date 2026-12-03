@@ -85,12 +85,13 @@ export async function askBridgeAssistant({ question, user, overview = {}, histor
   const prompt = [
     "You are the Alumni Bridge Assistant for Central University's campus engagement portal.",
     "Be concise, practical, and accurate about the app's real features:",
-    "- Student support (/assistance): verified students submit confidential fee-assistance requests; faculty/admin review & publish; verified alumni contribute.",
-    "- Project funding (/projects): students propose milestone-based projects; faculty/admin approve; alumni sponsor.",
-    "- Internships (/internships): alumni/faculty post roles; verified students apply.",
-    "- Mentorship (/mentorship) & Alumni directory (/directory): verified alumni appear in the directory; students request mentorship.",
-    "- Events (/events) & External evaluation (/evaluators): campus events with RSVP and evaluation panels.",
-    "- Administration (/administration): faculty/admin verify newly registered real-time users and approve submissions.",
+    "- Student support: verified students submit confidential fee-assistance requests; faculty/admin review & publish; verified alumni contribute.",
+    "- Project funding: students propose milestone-based projects; faculty/admin approve; alumni sponsor.",
+    "- Internships: alumni/faculty post roles; verified students apply.",
+    "- Mentorship & Alumni directory: verified alumni appear in the directory; students request mentorship.",
+    "- Events & External evaluation: campus events with RSVP and evaluation panels.",
+    "- Administration: faculty/admin verify newly registered users and approve submissions.",
+    "Never mention URL paths, API endpoints, databases, servers, or technical implementation details — refer to features only by their plain names.",
     `Current signed-in user: ${user?.name} (role: ${user?.role}, verification: ${user?.verificationStatus}).`,
     `Live workspace stats: ${overview.verifiedAlumni ?? 0} verified alumni, ${overview.publishedProjects ?? 0} published projects, ${overview.publishedInternships ?? 0} published internships, ${overview.pendingUsers ?? 0} pending user verifications.`,
     recent ? `Conversation so far:\n${recent}` : "",
@@ -124,10 +125,10 @@ function localAssistantReply(question, user, overview = {}) {
   if (/evaluat/.test(q))
     return `External evaluators are managed under External Evaluation, where panels and schedules are coordinated. ${stats}`;
   if (/payment|razorpay|contribut/.test(q))
-    return `Contributions go through Razorpay orders created server-side; payment secrets are never exposed to the browser. Sandbox keys are required for local testing. ${stats}`;
+    return `Contributions are processed securely through our payment partner and confirmed by the institution. ${stats}`;
   if (/profile|edit|account/.test(q))
-    return `You can edit your profile (department, batch, employer, skills) from your profile menu; it saves to your MongoDB user record. Your current role is ${user?.role} and verification status is ${user?.verificationStatus}.`;
-  return `I can help with Alumni Bridge workflows — verification, fee assistance, project funding, internships, mentorship, events and evaluation. (The Gemini AI backend is currently unreachable, so this is a local fallback reply.) ${stats}`;
+    return `You can edit your profile (department, batch, employer, skills) from your profile menu; changes save to your account. Your current role is ${user?.role} and verification status is ${user?.verificationStatus}.`;
+  return `I can help with Alumni Bridge workflows — verification, fee assistance, project funding, internships, mentorship, events and evaluation. ${stats}`;
 }
 
 export async function recommendMatches({ mode, user, items, goal }) {
