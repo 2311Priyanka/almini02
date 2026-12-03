@@ -56,6 +56,8 @@ export default function Login({ onAuth }) {
           <select value={f.role} onChange={set("role")} aria-label="Role">
             <option value="student">Student</option>
             <option value="alumni">Alumni</option>
+            <option value="faculty">Faculty</option>
+            <option value="admin">Admin</option>
           </select>
           <input placeholder="Department (e.g. Computer Science)" value={f.department} onChange={set("department")} aria-label="Department" />
           <input placeholder={f.role === "alumni" ? "Graduation batch (e.g. 2019)" : "Year of study (e.g. III Year)"} value={f.batch} onChange={set("batch")} aria-label="Batch or year" />
