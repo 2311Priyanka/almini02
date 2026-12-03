@@ -9,6 +9,8 @@ export const User = model("User", new Schema({
   role: { type: String, enum: ["student", "alumni", "faculty", "admin"], default: "student" },
   accountStatus: { type: String, enum: ["active", "suspended"], default: "active" },
   verificationStatus: { type: String, enum: ["pending", "verified", "rejected"], default: "pending" },
+  dateOfBirth: Date,
+  lastBirthdayYear: Number,
   profile: { department: String, year: Number, batch: String, skills: [String], interests: [String], employer: String, jobTitle: String, expertise: [String], bio: String },
 }, opts));
 

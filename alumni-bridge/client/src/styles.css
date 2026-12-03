@@ -26,3 +26,6 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .demo-roles{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.demo-roles small{font-size:9px;color:#8392a3;letter-spacing:.4px;margin-right:4px}.demo-roles button{padding:7px 12px;font-size:10px;font-weight:600}
+
+.birthday-panel{display:flex;align-items:center;gap:26px;padding:24px 26px;margin-bottom:20px;background:linear-gradient(120deg,#fff,#fdf6ec)}.birthday-copy{flex:1}.birthday-copy h2{font:800 24px Manrope;color:#173858;margin:6px 0 8px}.birthday-copy p{color:#5d6f84;font-size:12px;margin:0 0 14px}.birthday-card-img{height:300px;border-radius:14px;border:1px solid var(--line);box-shadow:0 14px 34px #20334b26;object-fit:cover}@media(max-width:760px){.birthday-panel{flex-direction:column;text-align:center}.birthday-copy .btn{display:inline-block}.birthday-card-img{height:auto;max-width:100%}}
+.field-label{display:block;font-size:10px;font-weight:600;color:#51657b;letter-spacing:.3px}.field-label input{margin-top:4px}

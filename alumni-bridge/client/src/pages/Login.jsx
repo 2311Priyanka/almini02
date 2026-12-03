@@ -3,7 +3,7 @@ import { api } from "../api";
 
 export default function Login({ onAuth }) {
   const [f, setF] = useState({
-    name: "", email: "", password: "", role: "student",
+    name: "", email: "", password: "", role: "student", dob: "",
     department: "", batch: "", employer: "", jobTitle: "",
   });
   const [reg, setReg] = useState(false);
@@ -49,6 +49,7 @@ export default function Login({ onAuth }) {
             email: f.email.trim(),
             password: f.password,
             role: f.role,
+            dateOfBirth: f.dob || undefined,
             profile: {
               department: f.department.trim() || undefined,
               batch: f.batch.trim() || undefined,
@@ -80,6 +81,9 @@ export default function Login({ onAuth }) {
             <option value="faculty">Faculty</option>
             <option value="admin">Admin</option>
           </select>
+          <label className="field-label">Date of birth <span className="muted">(for birthday wishes)</span>
+            <input type="date" value={f.dob} onChange={set("dob")} aria-label="Date of birth" />
+          </label>
           <input placeholder="Department (e.g. Computer Science)" value={f.department} onChange={set("department")} aria-label="Department" />
           <input placeholder={f.role === "alumni" ? "Graduation batch (e.g. 2019)" : "Year of study (e.g. III Year)"} value={f.batch} onChange={set("batch")} aria-label="Batch or year" />
           {f.role === "alumni" && (

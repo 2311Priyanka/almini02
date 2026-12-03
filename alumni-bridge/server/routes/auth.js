@@ -9,7 +9,7 @@ const isProd = process.env.NODE_ENV === "production";
 const cookie = { httpOnly: true, sameSite: isProd ? "none" : "lax", secure: isProd, maxAge: 7 * 864e5 };
 const safeUser = (u) => ({
   _id: u._id, id: u._id, name: u.name, email: u.email, role: u.role,
-  accountStatus: u.accountStatus, verificationStatus: u.verificationStatus, profile: u.profile || {},
+  accountStatus: u.accountStatus, verificationStatus: u.verificationStatus, dateOfBirth: u.dateOfBirth || null, profile: u.profile || {},
 });
 
 const profileSchema = z.object({
@@ -29,6 +29,7 @@ r.post("/register", validate(z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.enum(["student", "alumni", "faculty", "admin"]).default("student"),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").optional(),
   profile: profileSchema,
 })), async (req, res) => {
   if (await User.findOne({ email: req.body.email })) return res.status(409).json({ error: "Email already registered" });
@@ -36,6 +37,7 @@ r.post("/register", validate(z.object({
     name: req.body.name,
     email: req.body.email,
     role: req.body.role,
+    dateOfBirth: req.body.dateOfBirth ? new Date(req.body.dateOfBirth) : undefined,
     profile: req.body.profile || {},
     passwordHash: await bcrypt.hash(req.body.password, 12),
   });
@@ -63,10 +65,12 @@ r.get("/me", requireAuth, (req, res) => res.json(safeUser(req.user)));
 
 r.patch("/profile", requireAuth, validate(z.object({
   name: z.string().trim().min(2).optional(),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").nullable().optional(),
   profile: profileSchema,
 })), async (req, res) => {
   const updates = {};
   if (req.body.name) updates.name = req.body.name;
+  if (req.body.dateOfBirth !== undefined) updates.dateOfBirth = req.body.dateOfBirth ? new Date(req.body.dateOfBirth) : null;
   if (req.body.profile) updates.profile = { ...(req.user.profile?.toObject?.() || req.user.profile || {}), ...req.body.profile };
   const u = await User.findByIdAndUpdate(req.user._id, updates, { new: true });
   await audit(req.user._id, "user.profile.update", "User", u._id);

@@ -8,7 +8,7 @@ import {
   BookOpen, ChevronRight, Sparkles, ShieldCheck, MapPin, CalendarCheck,
   MessageSquareText, FileText, CircleHelp, UserRoundCheck, HeartHandshake, TrendingUp, AlertCircle
 } from "lucide-react";
-import { api, rupees } from "./api";
+import { api, rupees, API_BASE } from "./api";
 import { askBridgeAssistant, recommendMatches, trackEvent } from "./firebase";
 import Login from "./pages/Login";
 
@@ -84,12 +84,37 @@ async function runContributionCheckout({ targetType, targetId, amountRupees, onD
   }
 }
 
+function BirthdayCard({ user }) {
+  const [cardUrl, setCardUrl] = useState("");
+  useEffect(() => {
+    let objUrl = "";
+    fetch(`${API_BASE}/birthday/card.svg`, { credentials: "include" })
+      .then((r) => { if (!r.ok) throw new Error(); return r.blob(); })
+      .then((b) => { objUrl = URL.createObjectURL(b); setCardUrl(objUrl); })
+      .catch(() => {});
+    return () => { if (objUrl) URL.revokeObjectURL(objUrl); };
+  }, []);
+  const first = user.name?.split(" ")[0] || "there";
+  return (
+    <section className="panel birthday-panel">
+      <div className="birthday-copy">
+        <div className="eyebrow"><Sparkles size={12} style={{ verticalAlign: "-2px", marginRight: 4 }} /> BIRTHDAY</div>
+        <h2>Happy Birthday, {first}!</h2>
+        <p>Your personalized card is ready — a fresh design generated just for you this year.</p>
+        {cardUrl && <a className="btn primary" href={cardUrl} download={`happy-birthday-${first}.svg`}>Download card</a>}
+      </div>
+      {cardUrl && <img className="birthday-card-img" src={cardUrl} alt={`Birthday card for ${first}`} />}
+    </section>
+  );
+}
+
 function Dashboard({ user }) {
   const nav = useNavigate();
   const alumni = user.role === "alumni";
   const student = user.role === "student";
   const { data: ov = {} } = useQuery({ queryKey: ["overview"], queryFn: () => api("/overview") });
   const { data: projects = [] } = useQuery({ queryKey: ["projects", "published"], queryFn: () => api("/projects") });
+  const { data: bday } = useQuery({ queryKey: ["birthday-status"], queryFn: () => api("/birthday/status") });
 
   const quickItems = student
     ? [["Request fee support", WalletCards, "/assistance"], ["Submit a project", FolderKanban, "/projects"], ["Find an internship", BriefcaseBusiness, "/internships"], ["Meet a mentor", Handshake, "/mentorship"]]
@@ -127,6 +152,8 @@ function Dashboard({ user }) {
           <span className="float-chip chip-three"><TrendingUp size={16} /> Make impact</span>
         </div>
       </div>
+
+      {bday?.isToday && <BirthdayCard user={user} />}
 
       <div className="section-heading"><div><h2>Community at a glance</h2><p>Live counts from MongoDB</p></div></div>
       <div className="metric-grid">
@@ -1107,6 +1134,7 @@ function AdminPage() {
 function ProfileModal({ user, onClose, onSaved }) {
   const [f, setF] = useState({
     name: user.name || "",
+    dob: user.dateOfBirth ? String(user.dateOfBirth).slice(0, 10) : "",
     department: user.profile?.department || "",
     batch: user.profile?.batch || "",
     employer: user.profile?.employer || "",
@@ -1123,6 +1151,7 @@ function ProfileModal({ user, onClose, onSaved }) {
         method: "PATCH",
         body: {
           name: f.name.trim(),
+          dateOfBirth: f.dob || null,
           profile: {
             department: f.department.trim(),
             batch: f.batch.trim(),
@@ -1145,6 +1174,7 @@ function ProfileModal({ user, onClose, onSaved }) {
         <div className="panel-head"><div><h3>Edit your profile</h3><p>Saved directly to your MongoDB user record.</p></div><button type="button" className="icon-btn" onClick={onClose}><X size={18} /></button></div>
         <div className="form-grid">
           <label>Full name<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></label>
+          <label>Date of birth <span className="muted">(birthday card)</span><input type="date" value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></label>
           <label>Department<input value={f.department} onChange={(e) => setF({ ...f, department: e.target.value })} /></label>
           <label>{user.role === "alumni" ? "Batch / Graduation year" : "Year of study"}<input value={f.batch} onChange={(e) => setF({ ...f, batch: e.target.value })} /></label>
           <label>Employer / Organization<input value={f.employer} onChange={(e) => setF({ ...f, employer: e.target.value })} /></label>

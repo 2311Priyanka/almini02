@@ -11,6 +11,7 @@ import projects from "./routes/projects.js";
 import contributions, { webhookRouter } from "./routes/contributions.js";
 import misc from "./routes/misc.js";
 import community from "./routes/community.js";
+import birthday, { runBirthdayChecks } from "./routes/birthday.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -32,6 +33,7 @@ app.use("/api/v1/projects", projects);
 app.use("/api/v1/contributions", contributions);
 app.use("/api/v1", misc);
 app.use("/api/v1", community);
+app.use("/api/v1/birthday", birthday);
 app.get("/health", (_q, res) => res.json({ ok: true }));
 app.use((err, _q, res, _n) => {
   console.error(err);
@@ -39,4 +41,8 @@ app.use((err, _q, res, _n) => {
   res.status(500).json({ error: "Something went wrong" });
 });
 
-connectDB().then(() => app.listen(process.env.PORT || 5000, () => console.log("API running")));
+connectDB().then(() => {
+  app.listen(process.env.PORT || 5000, () => console.log("API running"));
+  runBirthdayChecks();
+  setInterval(runBirthdayChecks, 60 * 60 * 1000);
+});
